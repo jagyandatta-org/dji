@@ -1,0 +1,39 @@
+name: Build OM5 APKs
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project
+        run: |
+          unzip -o "OM5RemoteSuite (1).zip"
+
+      - name: Build APKs
+        working-directory: OM5RemoteSuite
+        run: gradle :host:assembleDebug :controller:assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OM5-Host-APK
+          path: OM5RemoteSuite/host/build/outputs/apk/debug/host-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OM5-Controller-APK
+          path: OM5RemoteSuite/controller/build/outputs/apk/debug/controller-debug.apk
